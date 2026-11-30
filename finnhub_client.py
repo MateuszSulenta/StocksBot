@@ -24,4 +24,11 @@ class FinnhubClient:
         r.raise_for_status()
         return r.json()
 
+    def get_recommendations(self, ticker: str):
+        params = {"symbol": ticker, "token": self.api_key}
+        r = requests.get(f"{self.BASE_URL}/stock/recommendation", params=params, timeout=10)
+        r.raise_for_status()
+        return r.json()
+
+
 

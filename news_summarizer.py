@@ -5,6 +5,7 @@ Na podstawie WYŁĄCZNIE poniższych wiadomości o spółce {ticker} przygotuj:
 - 3 najważniejsze punkty,
 - ewentualne ryzyka wspomniane w tekstach.
 - cenę zamknięcia (bieżącą), poprzednie zamknięcie, zmianę dzienną w %, 
+- rekomendacje analityków obecnego oraz poprzedniego miesiąca, wskaż trend oraz co zrobić. 
 Nie dodawaj informacji spoza podanych wiadomości. Odpowiadaj po polsku.
 
 Notowania:
@@ -12,6 +13,9 @@ Notowania:
 
 Newsy:
 {news_text}
+
+Rekomendacje analityków:
+{recommendations}
 """
     def __init__(self, model):
         self.model = model
@@ -19,10 +23,10 @@ Newsy:
     @staticmethod
     def format_quote(quote):
         if not quote:
-            return "quote values missing"
+            return "Brak wartości notowań"
         return (
             f"cena: {quote.get('c')}, zmiana dzienna: {quote.get('dp')}%, "
-            f"max: {quote.get('h')}, min: {quote.get('1')}, "
+            f"max: {quote.get('h')}, min: {quote.get('l')}, "
             f"poprzednie zamknięcie: {quote.get('pc')}"
         )
 
@@ -33,18 +37,31 @@ Newsy:
             for n in news
         )
 
+    @staticmethod
+    def format_recommendations(history: list[dict]) -> str:
+        if not history:
+            return "brak danych o rekomendacjach"
+        lines = []
+        for rec in history[:2]:  # najnowszy i poprzedni miesiąc
+            lines.append(
+                f"- {rec.get('period')}: strong buy {rec.get('strongBuy')}, "
+                f"buy {rec.get('buy')}, hold {rec.get('hold')}, "
+                f"sell {rec.get('sell')}, strong sell {rec.get('strongSell')}"
+            )
+        return "\n".join(lines)
 
-    def build_prompt(self, ticker: str, quote: dict, news: list[dict]) -> str:
+    def build_prompt(self, ticker: str, quote: dict, news: list[dict], recommendations: dict) -> str:
         return self.PROMPT_TEMPLATE.format(
             ticker = ticker,
             quote_text = self.format_quote(quote),
-            news_text = self.format_news(news)
+            news_text = self.format_news(news),
+            recommendations = self.format_recommendations(recommendations)
         )
 
-    def summarize(self, ticker: str, quote: dict, news: list[dict]) -> str | None:
+    def summarize(self, ticker: str, quote: dict, news: list[dict], recommendations: list[dict]) -> str | None:
         if not news:
             return None
-        response = self.model.invoke(self.build_prompt(ticker, quote, news))
+        response = self.model.invoke(self.build_prompt(ticker, quote, news, recommendations))
         return self._extract_text(response.content)
 
     @staticmethod
