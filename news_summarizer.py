@@ -1,22 +1,38 @@
 class NewsSummarizer:
-    PROMPT_TEMPLATE = """Jesteś asystentem streszczającym newsy giełdowe.
-Na podstawie WYŁĄCZNIE poniższych wiadomości o spółce {ticker} przygotuj:
-- krótkie podsumowanie (max 3 zdania),
-- 3 najważniejsze punkty,
-- ewentualne ryzyka wspomniane w tekstach.
-- cenę zamknięcia (bieżącą), poprzednie zamknięcie, zmianę dzienną w %, 
-- rekomendacje analityków obecnego oraz poprzedniego miesiąca, wskaż trend oraz co zrobić. 
-Nie dodawaj informacji spoza podanych wiadomości. Odpowiadaj po polsku.
+    PROMPT_TEMPLATE = """Jesteś asystentem streszczającym informacje giełdowe.
+    Na podstawie WYŁĄCZNIE poniższych danych o spółce {ticker} przygotuj raport
+    w dokładnie takiej strukturze (zachowaj nagłówki z emotikonami):
 
-Notowania:
-{quote_text}
+    📝 Podsumowanie
+    (max 3 zdania)
 
-Newsy:
-{news_text}
+    📌 Najważniejsze punkty
+    (3 punkty, każdy od myślnika)
 
-Rekomendacje analityków:
-{recommendations}
-"""
+    ⚠️ Ryzyka
+    (ryzyka wspomniane w newsach; jeśli ich nie ma, napisz: brak w newsach)
+
+    💵 Notowania
+    (cena, zmiana dzienna, max, min, poprzednie zamknięcie)
+
+    🎯 Rekomendacje analityków
+    (obecny i poprzedni miesiąc oraz trend między nimi)
+
+    🧭 Co dalej
+    (krótki wniosek na podstawie trendu i newsów, co warto obserwować)
+
+    Zasady: nie używaj Markdown (żadnych gwiazdek ani #), pisz zwykłym tekstem.
+    Nie dodawaj informacji spoza podanych danych. Odpowiadaj po polsku.
+
+    Notowania:
+    {quote_text}
+
+    Rekomendacje analityków:
+    {recommendations}
+
+    Newsy:
+    {news_text}
+    """
     def __init__(self, model):
         self.model = model
 

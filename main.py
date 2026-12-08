@@ -17,7 +17,8 @@ summary = (summarizer.summarize("NVDA", quote, news[:10], recommendations))
 #print(summary)
 
 if summary:
-    notifier.send_message(f"NVDA info\n\n{summary}")
+    notifier.send_message(summary, parse_mode=None)
+
 
 
 
