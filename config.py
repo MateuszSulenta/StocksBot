@@ -1,0 +1,1 @@
+TICKERS = ["NVDA", "MU", "ASML"]
